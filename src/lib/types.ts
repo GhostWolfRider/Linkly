@@ -7,14 +7,15 @@ export type Link = {
   url: string;
   isPinned: boolean;
   clicks: number;
+  order: number;
 };
 
 export type Profile = {
+  uid: string;
   username: string;
   displayName: string;
   bio: string;
   avatarUrl: string;
-  totalClicks: number;
 };
 
 export type LinkValues = z.infer<typeof linkSchema>;

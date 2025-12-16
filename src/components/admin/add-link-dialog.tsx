@@ -34,6 +34,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Loader2 } from 'lucide-react';
+import { useEffect } from 'react';
 
 type AddLinkDialogProps = {
   open: boolean;
@@ -49,18 +50,26 @@ export function AddLinkDialog({ open, onOpenChange, onSave, linkToEdit }: AddLin
   const form = useForm<LinkValues>({
     resolver: zodResolver(linkSchema),
     defaultValues: {
-      title: linkToEdit?.title || '',
-      url: linkToEdit?.url || '',
+      title: '',
+      url: '',
     },
   });
-
-  const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) {
-      form.reset({ title: '', url: '' });
-    }
-    onOpenChange(isOpen);
-  };
   
+  useEffect(() => {
+    if (linkToEdit) {
+      form.reset({
+        title: linkToEdit.title,
+        url: linkToEdit.url,
+      });
+    } else {
+      form.reset({
+        title: '',
+        url: '',
+      });
+    }
+  }, [linkToEdit, form, open]);
+
+
   const handleDialogClose = () => {
     form.reset({ title: '', url: '' });
     onOpenChange(false);
@@ -82,6 +91,7 @@ export function AddLinkDialog({ open, onOpenChange, onSave, linkToEdit }: AddLin
       url: values.url,
       isPinned: linkToEdit?.isPinned || false,
       clicks: linkToEdit?.clicks || 0,
+      order: linkToEdit?.order || 0,
     };
 
     onSave(newLink);
@@ -90,7 +100,7 @@ export function AddLinkDialog({ open, onOpenChange, onSave, linkToEdit }: AddLin
 
   return (
     <>
-      <Dialog open={open} onOpenChange={handleOpenChange}>
+      <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>{linkToEdit ? 'Edit link' : 'Add new link'}</DialogTitle>
@@ -125,7 +135,7 @@ export function AddLinkDialog({ open, onOpenChange, onSave, linkToEdit }: AddLin
               />
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button type="button" variant="ghost">Cancel</Button>
+                  <Button type="button" variant="ghost" onClick={handleDialogClose}>Cancel</Button>
                 </DialogClose>
                 <Button type="submit" disabled={isChecking}>
                   {isChecking && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

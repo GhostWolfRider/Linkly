@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import type { Link } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { LinkCard } from './link-card';
 import { AddLinkDialog } from './add-link-dialog';
+import { useUser } from 'reactfire';
+import { doc, deleteDoc } from 'firebase/firestore';
+import { useFirestore } from 'reactfire';
 
 type LinksEditorProps = {
   links: Link[];
@@ -16,9 +19,9 @@ type LinksEditorProps = {
 export function LinksEditor({ links, setLinks }: LinksEditorProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [linkToEdit, setLinkToEdit] = useState<Link | null>(null);
+  const { data: user } = useUser();
+  const firestore = useFirestore();
 
-  const pinnedLinks = useMemo(() => links.filter(link => link.isPinned), [links]);
-  const otherLinks = useMemo(() => links.filter(link => !link.isPinned), [links]);
 
   const handleAddNew = () => {
     setLinkToEdit(null);
@@ -30,7 +33,10 @@ export function LinksEditor({ links, setLinks }: LinksEditorProps) {
     setIsDialogOpen(true);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
+    if (!user) return;
+    const linkDocRef = doc(firestore, 'users', user.uid, 'links', id);
+    await deleteDoc(linkDocRef);
     setLinks(prev => prev.filter(l => l.id !== id));
   };
   
@@ -52,8 +58,14 @@ export function LinksEditor({ links, setLinks }: LinksEditorProps) {
     const newLinks = [...links];
     const newIndex = direction === 'up' ? index - 1 : index + 1;
     if (newIndex < 0 || newIndex >= newLinks.length) return;
+    
+    // Swap elements
     [newLinks[index], newLinks[newIndex]] = [newLinks[newIndex], newLinks[index]];
-    setLinks(newLinks);
+    
+    // Update order property
+    const updatedLinks = newLinks.map((link, i) => ({ ...link, order: i }));
+    
+    setLinks(updatedLinks);
   };
 
   return (

@@ -1,14 +1,14 @@
-import type { Profile, Link } from '@/lib/types';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+// This file is no longer used for initial data, as data is now fetched from Firestore.
+// It can be removed or kept for reference.
 
-const avatar = PlaceHolderImages.find(p => p.id === 'avatar')?.imageUrl ?? "https://picsum.photos/seed/avatar/200/200";
+import type { Profile, Link } from '@/lib/types';
 
 export const initialProfile: Profile = {
+  uid: 'dummy-uid',
   username: 'janedoe',
   displayName: 'Jane Doe',
   bio: 'Digital creator and entrepreneur. Sharing my favorite tools and resources!',
-  avatarUrl: avatar,
-  totalClicks: 1234,
+  avatarUrl: 'https://picsum.photos/seed/avatar/200/200',
 };
 
 export const initialLinks: Link[] = [
@@ -18,6 +18,7 @@ export const initialLinks: Link[] = [
     url: 'https://example.com/jane-doe',
     isPinned: true,
     clicks: 456,
+    order: 0,
   },
   {
     id: '2',
@@ -25,6 +26,7 @@ export const initialLinks: Link[] = [
     url: 'https://twitter.com/janedoe',
     isPinned: false,
     clicks: 312,
+    order: 1,
   },
   {
     id: '3',
@@ -32,6 +34,7 @@ export const initialLinks: Link[] = [
     url: 'https://youtube.com/watch?v=abcdef123',
     isPinned: false,
     clicks: 250,
+    order: 2,
   },
   {
     id: '4',
@@ -39,5 +42,6 @@ export const initialLinks: Link[] = [
     url: 'https://figma.com',
     isPinned: false,
     clicks: 216,
+    order: 3,
   },
 ];
